@@ -1,0 +1,7 @@
+name = "smilarda-lead-proxy"
+main = "src/index.js"
+compatibility_date = "2026-07-24"
+
+routes = [
+  { pattern = "smilarda.org.ua/api/lead", zone_name = "smilarda.org.ua" }
+]

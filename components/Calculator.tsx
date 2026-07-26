@@ -36,11 +36,6 @@ const CONFIG = {
   area: { min: 20, max: 300, def: 62 },
   calcDelayMs: 2600,
 
-  /* ── Куди йде заявка ──
-     Впишіть токен бота й chat_id, щоб заявки падали у ваш Telegram.
-     Отримати: @BotFather (токен) та @userinfobot (ваш chat_id). */
-  telegram: { botToken: '8504240994:AAElemhmCwjLAsPjh3dB-Y5HaeuQBrJ0H6c', chatId: '-1004435833893' },
-
   company: { phoneDisplay: '+38 (097) 779 95 13', phoneHref: '+380977799513', telegram: 'https://t.me/' },
 
   trust: [
@@ -214,20 +209,17 @@ export default function Calculator() {
   }
 
   async function sendLead(p: Record<string, unknown>) {
-    const { botToken, chatId } = CONFIG.telegram;
-    if (botToken && chatId) {
-      const text =
-        `🆕 Заявка з калькулятора smilarda.org.ua\n\n👤 ${p.name}\n📞 ${p.phone}` +
-        (p.telegram ? `\n✈️ ${p.telegram}` : '') +
-        `\n\n🔧 ${p.repair}\n📐 ${p.area} м²\n💰 Орієнтовно: ${money(p.total as number)} грн` +
-        `\n📊 Діапазон: ${money(p.low as number)}–${money(p.high as number)} грн\n📍 ${p.address || '—'} · ${p.urgency || '—'}`;
-      await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: chatId, text }),
-      });
-    } else {
-      console.info('LEAD (демо, впишіть CONFIG.telegram у Calculator.tsx):', p);
-    }
+    const text =
+      `🆕 Заявка з калькулятора smilarda.org.ua\n\n👤 ${p.name}\n📞 ${p.phone}` +
+      (p.telegram ? `\n✈️ ${p.telegram}` : '') +
+      `\n\n🔧 ${p.repair}\n📐 ${p.area} м²\n💰 Орієнтовно: ${money(p.total as number)} грн` +
+      `\n📊 Діапазон: ${money(p.low as number)}–${money(p.high as number)} грн\n📍 ${p.address || '—'} · ${p.urgency || '—'}`;
+    // Sent server-side via a Cloudflare Worker (worker/) that holds the bot token —
+    // never put the Telegram bot token in client code, this ships to every visitor's browser.
+    await fetch('/api/lead', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    });
   }
 
   /* ─────────── Рендер ─────────── */
